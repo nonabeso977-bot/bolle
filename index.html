@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Bolle</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #fffaf5;
+      color: #777;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100vh;
+
+      padding: 35px 25px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      margin-top: 20px;
+
+      font-size: 34px;
+      font-weight: bold;
+      letter-spacing: 5px;
+
+      color: #777;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    .breathing-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      gap: 20px;
+    }
+
+    .circle {
+      width: 190px;
+      height: 190px;
+
+      border-radius: 50%;
+
+      background: #f7c9c9;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      transition:
+        transform 4s ease-in-out,
+        background 4s ease-in-out;
+
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .circle span {
+      font-size: 20px;
+      color: white;
+      font-weight: bold;
+    }
+
+    .instruction {
+      font-size: 22px;
+      color: #777;
+    }
+
+    .timer {
+      font-size: 16px;
+      color: #aaa;
+    }
+
+    button {
+      border: none;
+
+      padding: 14px 30px;
+
+      border-radius: 30px;
+
+      background: #b9d8c2;
+      color: white;
+
+      font-size: 16px;
+
+      cursor: pointer;
+
+      transition: transform 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    #musicButton {
+      background: #f2cf91;
+    }
+
+    .music {
+      width: 100%;
+
+      padding: 15px;
+
+      border-radius: 20px;
+
+      background: #fff0c9;
+
+      text-align: center;
+
+      font-size: 14px;
+
+      color: #888;
+    }
+
+    .footer {
+      font-size: 12px;
+      color: #bbb;
+    }
+  </style>
+</head>
+
+
+<body>
+
+  <div class="app">
+
+    <div>
+      <div class="logo">
+        BOLLE
+      </div>
+
+      <div class="subtitle">
+        خذ نفسًا.
+      </div>
+    </div>
+
+
+    <div class="breathing-area">
+
+      <div class="circle" id="circle">
+        <span id="circleText">
+          جاهز؟
+        </span>
+      </div>
+
+
+      <div class="instruction" id="instruction">
+        اضغط ابدأ
+      </div>
+
+
+      <div class="timer" id="timer">
+        0
+      </div>
+
+
+      <button onclick="startBreathing()">
+        ابدأ التنفس
+      </button>
+
+
+      <button onclick="toggleMusic()" id="musicButton">
+        🎵 تشغيل الموسيقى
+      </button>
+
+    </div>
+
+
+    <div class="music">
+      موسيقى هادئة للتنفس
+    </div>
+
+
+    <div class="footer">
+      BOLLE
+    </div>
+
+  </div>
+
+
+  <script>
+
+    let breathing = false;
+
+    let timerInterval;
+    let phaseTimeout;
+
+
+    const circle =
+      document.getElementById("circle");
+
+    const instruction =
+      document.getElementById("instruction");
+
+    const timer =
+      document.getElementById("timer");
+
+    const circleText =
+      document.getElementById("circleText");
+
+
+    function startBreathing() {
+
+      if (breathing) return;
+
+      breathing = true;
+
+      breatheIn();
+    }
+
+
+    function breatheIn() {
+
+      if (!breathing) return;
+
+      instruction.textContent =
+        "خذ نفسًا";
+
+      circleText.textContent =
+        "شهيق";
+
+      circle.style.transform =
+        "scale(1.25)";
+
+      circle.style.background =
+        "#f6c1c1";
+
+      startTimer(4);
+
+      phaseTimeout =
+        setTimeout(breatheOut, 4000);
+    }
+
+
+    function breatheOut() {
+
+      if (!breathing) return;
+
+      instruction.textContent =
+        "أخرج النفس";
+
+      circleText.textContent =
+        "زفير";
+
+      circle.style.transform =
+        "scale(0.85)";
+
+      circle.style.background =
+        "#b9d8c2";
+
+      startTimer(6);
+
+      phaseTimeout =
+        setTimeout(breatheIn, 6000);
+    }
+
+
+    function startTimer(seconds) {
+
+      clearInterval(timerInterval);
+
+      let remaining = seconds;
+
+      timer.textContent =
+        remaining;
+
+
+      timerInterval =
+        setInterval(function () {
+
+          remaining--;
+
+          timer.textContent =
+            remaining;
+
+
+          if (remaining <= 0) {
+
+            clearInterval(timerInterval);
+
+          }
+
+        }, 1000);
+    }
+
+
+    function toggleMusic() {
+
+      const button =
+        document.getElementById("musicButton");
+
+
+      if (musicPlaying) {
+
+        stopMusic();
+
+        button.textContent =
+          "🎵 تشغيل الموسيقى";
+
+      } else {
+
+        startMusic();
+
+        button.textContent =
+          "⏸️ إيقاف الموسيقى";
+
+      }
+
+    }
+
+  </script>
+
+
+  <!-- تشغيل نظام الموسيقى -->
+  <script src="music.js"></script>
+
+</body>
+
+  </html>
