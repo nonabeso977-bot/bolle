@@ -1,7 +1,7 @@
-let audioContext;
-let masterGain;
+let audioContext = null;
+let masterGain = null;
 let musicPlaying = false;
-let musicTimer;
+let musicTimer = null;
 
 function startMusic() {
   if (musicPlaying) return;
@@ -9,36 +9,69 @@ function startMusic() {
   audioContext = new (window.AudioContext || window.webkitAudioContext)();
 
   masterGain = audioContext.createGain();
-  masterGain.gain.value = 0.04;
+
+  // مستوى الموسيقى
+  masterGain.gain.value = 0.18;
+
   masterGain.connect(audioContext.destination);
 
   musicPlaying = true;
+
   playAmbient();
 }
 
 function playAmbient() {
-  if (!musicPlaying) return;
+  if (!musicPlaying || !audioContext) return;
 
-  const notes = [261.63, 329.63, 392.00, 523.25];
-  const note = notes[Math.floor(Math.random() * notes.length)];
+  const notes = [
+    261.63,
+    293.66,
+    329.63,
+    392.00,
+    440.00,
+    523.25
+  ];
 
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+  const note =
+    notes[Math.floor(Math.random() * notes.length)];
+
+  const oscillator =
+    audioContext.createOscillator();
+
+  const gain =
+    audioContext.createGain();
 
   oscillator.type = "sine";
+
   oscillator.frequency.value = note;
 
-  gain.gain.setValueAtTime(0, audioContext.currentTime);
-  gain.gain.linearRampToValueAtTime(0.04, audioContext.currentTime + 2);
-  gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 6);
+  const now =
+    audioContext.currentTime;
+
+  // دخول النغمة بهدوء
+  gain.gain.setValueAtTime(0, now);
+
+  gain.gain.linearRampToValueAtTime(
+    0.12,
+    now + 2
+  );
+
+  // خروج النغمة بهدوء
+  gain.gain.linearRampToValueAtTime(
+    0,
+    now + 6
+  );
 
   oscillator.connect(gain);
+
   gain.connect(masterGain);
 
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + 6);
+  oscillator.start(now);
 
-  musicTimer = setTimeout(playAmbient, 3000);
+  oscillator.stop(now + 6);
+
+  musicTimer =
+    setTimeout(playAmbient, 3000);
 }
 
 function stopMusic() {
@@ -46,8 +79,11 @@ function stopMusic() {
 
   clearTimeout(musicTimer);
 
+  musicTimer = null;
+
   if (audioContext) {
     audioContext.close();
+
     audioContext = null;
   }
 }
